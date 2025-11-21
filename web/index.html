@@ -1,0 +1,55 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Магазин бытовой техники — Поиск</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    body { font-family: Arial, sans-serif; max-width:800px; margin:30px auto; padding:10px; }
+    input, select { padding:8px; margin-right:8px; }
+    table { width:100%; border-collapse:collapse; margin-top:16px; }
+    th, td { border:1px solid #ddd; padding:8px; text-align:left; }
+    th { background:#f3f3f3; }
+  </style>
+</head>
+<body>
+  <h1>Поиск по каталогу</h1>
+  <div>
+    <select id="field">
+      <option value="name">Название товара</option>
+      <option value="manufacturer">Производитель</option>
+    </select>
+    <input id="q" placeholder="Введите часть названия или производителя" />
+    <button id="search">Найти</button>
+  </div>
+
+  <div id="results"></div>
+
+  <script>
+    document.getElementById('search').addEventListener('click', doSearch);
+    document.getElementById('q').addEventListener('keydown', (e)=>{ if(e.key==='Enter') doSearch(); });
+
+    async function doSearch(){
+      const field = document.getElementById('field').value;
+      const q = document.getElementById('q').value.trim();
+      const resp = await fetch(`/api/search?field=${encodeURIComponent(field)}&q=${encodeURIComponent(q)}`);
+      const data = await resp.json();
+      render(data);
+    }
+
+    function render(items){
+      const out = document.getElementById('results');
+      if(!Array.isArray(items) || items.length===0){
+        out.innerHTML = '<p>Ничего не найдено.</p>';
+        return;
+      }
+      let html = '<table><thead><tr><th>ID</th><th>Название</th><th>Производитель</th><th>Гарантия (мес)</th><th>Цена</th></tr></thead><tbody>';
+      for(const it of items){
+        html += `<tr><td>${it.id}</td><td>${it.product_name}</td><td>${it.manufacturer}</td><td>${it.warranty_months}</td><td>${it.price}</td></tr>`;
+      }
+      html += '</tbody></table>';
+      out.innerHTML = html;
+    }
+  </script>
+</body>
+</html>
